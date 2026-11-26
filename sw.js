@@ -2,7 +2,7 @@
    scrambled name in d/; this worker maps each page request to its file,
    decrypts it with the key saved on this device, and answers the page.
    Encrypted files are cached, so the site also works offline. */
-const BUILD = "mwxy6kpef85e58";
+const BUILD = "mwy68aao66829c";
 const BASE = "/wnkydfeg3x/";
 const CACHE = "vault-" + BUILD;
 const CORE = ["html/index.html", "html/offline.html", "css/cinema.css", "css/index.css", "js/gift-content.js", "js/site-runtime.js", "js/pengu.js", "js/journey.js", "js/cinema.js", "js/home.js", "js/birthday-mode.js", "js/vendor/gsap.min.js", "js/vendor/ScrollTrigger.min.js", "js/vendor/SplitText.min.js", "fonts/cutie-patootie.woff2", "manifest.webmanifest"];
@@ -10,7 +10,14 @@ const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("vault-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const old = keys.filter((k) => k.startsWith("vault-") && k !== CACHE);
+    await Promise.all(old.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // an update: pages already open were drawn by the old version, so refresh them once
+    if (old.length) (await self.clients.matchAll({ type: "window" })).forEach((c) => { try { c.navigate(c.url); } catch (e) {} });
+  })());
 });
 
 // ---- the key, from this device's storage ----
