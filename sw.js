@@ -2,7 +2,7 @@
    scrambled name in d/; this worker maps each page request to its file,
    decrypts it with the key saved on this device, and answers the page.
    Encrypted files are cached, so the site also works offline. */
-const BUILD = "mx6baa4ue1dcd1";
+const BUILD = "mx6cfevof8ce73";
 const BASE = "/wnkydfeg3x/";
 const CACHE = "vault-" + BUILD;
 const CORE = ["html/index.html", "html/offline.html", "css/cinema.css", "css/index.css", "js/gift-content.js", "js/site-runtime.js", "js/pengu.js", "js/journey.js", "js/cinema.js", "js/home.js", "js/birthday-mode.js", "js/vendor/gsap.min.js", "js/vendor/ScrollTrigger.min.js", "js/vendor/SplitText.min.js", "fonts/cutie-patootie.woff2", "manifest.webmanifest"];
