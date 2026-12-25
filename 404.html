@@ -23,7 +23,7 @@
   <main><div class="glow" id="glow"></div><p id="msg"></p></main>
   <script>
     (async function () {
-      var BUILD = "my30p0ei731ec3", BASE = "/wnkydfeg3x/";
+      var BUILD = "my31fsokf0e72a", BASE = "/wnkydfeg3x/";
       var say = function (t) { document.getElementById("msg").textContent = t; document.getElementById("glow").style.display = "none"; };
       var params = new URLSearchParams(location.hash.slice(1));
       var given = params.get("k");
@@ -58,7 +58,23 @@
           });
         });
       }
+      // a request that stalls is dropped and tried again, never waited on for ever
+      function timedFetch(url, opt, ms, tries) {
+        var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms);
+        return fetch(url, Object.assign({ signal: c.signal }, opt)).then(function (r) { return r.arrayBuffer().then(function (b) { clearTimeout(t); return { ok: r.ok, status: r.status, buf: b }; }); })
+          .catch(function (e) { clearTimeout(t); if (tries > 1) return timedFetch(url, opt, ms * 1.6, tries - 1); throw e; });
+      }
+      // this page may be a copy the browser saved before the last update (they
+      // are kept for some minutes): ask which version is really out there
+      async function currentBuild() {
+        try {
+          var r = await timedFetch(BASE + "sw.js?" + Date.now(), { cache: "no-store" }, 8000, 2);
+          var m = /BUILD = "([a-z0-9]+)"/.exec(new TextDecoder().decode(r.buf));
+          return r.ok && m ? m[1] : BUILD;
+        } catch (e) { return BUILD; }
+      }
       async function works(raw) {
+        BUILD = await currentBuild();
         var te = new TextEncoder();
         var join = function (a, b) { var o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
         var enc = await crypto.subtle.digest("SHA-256", join(raw, te.encode("pengu-vault/enc")));
@@ -66,9 +82,9 @@
         var hmac = await crypto.subtle.importKey("raw", idk, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
         var sig = new Uint8Array(await crypto.subtle.sign("HMAC", hmac, te.encode(BUILD + ":__check__")));
         var id = Array.from(sig.slice(0, 16), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-        var res = await fetch(BASE + "d/" + id, { cache: "no-cache" });
+        var res = await timedFetch(BASE + "d/" + id, { cache: "no-cache" }, 8000, 3);
         if (!res.ok) return false;
-        var box = await res.arrayBuffer();
+        var box = res.buf;
         var aes = await crypto.subtle.importKey("raw", enc, "AES-GCM", false, ["decrypt"]);
         try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(box, 0, 12) }, aes, new Uint8Array(box, 12)); return true; }
         catch (e) { return false; }
@@ -100,7 +116,7 @@
         // her link (no o=1) locks this device again, even one that opened the owner link before
         location.replace(BASE + "html/index.html" + (owner ? "?owner" : "?owner=off"));
       } catch (e) {
-        say("Something went wrong opening this. Please try the link again in Chrome, Samsung Internet or Safari.");
+        say("The connection is slow just now. Please open the link again in a moment, in Chrome, Samsung Internet or Safari.");
       }
     })();
   </script>
