@@ -2,7 +2,7 @@
    scrambled name in d/; this worker maps each page request to its file,
    decrypts it with the key saved on this device, and answers the page.
    Encrypted files are cached, so the site also works offline. */
-const BUILD = "my30p0ei731ec3";
+const BUILD = "my31fsokf0e72a";
 const BASE = "/wnkydfeg3x/";
 const CACHE = "vault-" + BUILD;
 const CORE = ["html/index.html", "html/offline.html", "css/cinema.css", "css/index.css", "js/gift-content.js", "js/site-runtime.js", "js/pengu.js", "js/journey.js", "js/cinema.js", "js/home.js", "js/birthday-mode.js", "js/vendor/gsap.min.js", "js/vendor/ScrollTrigger.min.js", "js/vendor/SplitText.min.js", "fonts/cutie-patootie.woff2", "fonts/fraunces-400.woff2", "fonts/fraunces-600.woff2", "fonts/fraunces-italic-400.woff2", "fonts/nunito-300.woff2", "fonts/nunito-400.woff2", "fonts/nunito-500.woff2", "fonts/nunito-600.woff2", "fonts/nunito-700.woff2", "fonts/nunito-800.woff2", "fonts/nunito-italic-400.woff2", "fonts/dancing-script.woff2", "manifest.webmanifest"];
@@ -65,15 +65,36 @@ async function idOf(k, rel) {
 }
 
 // ---- encrypted files: cache first (each build has new names, so they never go stale) ----
+// all of an answer's bytes; bump() is called whenever some arrive
+function readAll(res, bump) {
+  if (!res.body || !res.body.getReader) return res.arrayBuffer();
+  var rd = res.body.getReader(), parts = [], n = 0;
+  return (function next() {
+    return rd.read().then(function (r) {
+      if (r.done) { var out = new Uint8Array(n), at = 0; parts.forEach(function (p) { out.set(p, at); at += p.length; }); return out.buffer; }
+      bump(); parts.push(r.value); n += r.value.length; return next();
+    });
+  })();
+}
+// a request that stalls (nothing arrives for ms) is dropped and tried again,
+// never waited on for ever; a slow one that keeps coming is left alone
+function timedFetch(url, opt, ms, tries) {
+  let t = 0;
+  const c = new AbortController(), bump = () => { clearTimeout(t); t = setTimeout(() => c.abort(), ms); };
+  bump();
+  return fetch(url, Object.assign({ signal: c.signal }, opt)).then((r) => { bump(); return readAll(r, bump).then((buf) => { clearTimeout(t); return { ok: r.ok, buf }; }); })
+    .catch((e) => { clearTimeout(t); if (tries > 1) return timedFetch(url, opt, ms, tries - 1); throw e; });
+}
+
 async function sealed(id) {
   const url = BASE + "d/" + id;
   const cache = await caches.open(CACHE);
   const hit = await cache.match(url);
   if (hit) return hit.arrayBuffer();
-  const res = await fetch(url, { cache: "no-cache" });
+  const res = await timedFetch(url, { cache: "no-cache" }, 10000, 4);
   if (!res.ok) return null;
-  cache.put(url, res.clone()).catch(() => {});
-  return res.arrayBuffer();
+  cache.put(url, new Response(res.buf.slice(0), { headers: { "Content-Type": "application/octet-stream" } })).catch(() => {});
+  return res.buf;
 }
 
 // recently decrypted large files (songs, video) stay in memory so that
