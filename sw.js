@@ -2,10 +2,10 @@
    scrambled name in d/; this worker maps each page request to its file,
    decrypts it with the key saved on this device, and answers the page.
    Encrypted files are cached, so the site also works offline. */
-const BUILD = "mybm42xvd221d2";
+const BUILD = "mydehk0z272d4e";
 const BASE = "/wnkydfeg3x/";
 const CACHE = "vault-" + BUILD;
-const CORE = ["html/index.html", "html/offline.html", "css/cinema.css", "css/index.css", "js/gift-content.js", "js/site-runtime.js", "js/pengu.js", "js/journey.js", "js/cinema.js", "js/home.js", "js/birthday-mode.js", "js/vendor/gsap.min.js", "js/vendor/ScrollTrigger.min.js", "js/vendor/SplitText.min.js", "fonts/cutie-patootie.woff2", "fonts/fraunces-400.woff2", "fonts/fraunces-600.woff2", "fonts/fraunces-italic-400.woff2", "fonts/nunito-300.woff2", "fonts/nunito-400.woff2", "fonts/nunito-500.woff2", "fonts/nunito-600.woff2", "fonts/nunito-700.woff2", "fonts/nunito-800.woff2", "fonts/nunito-italic-400.woff2", "fonts/dancing-script.woff2", "manifest.webmanifest"];
+const CORE = ["html/index.html", "html/offline.html", "css/cinema.css", "css/index.css", "css/discover.css", "css/fun.css", "js/gift-content.js", "js/site-runtime.js", "js/pengu.js", "js/journey.js", "js/cinema.js", "js/looks.js", "js/discover.js", "js/home.js", "js/fun.js", "js/birthday-mode.js", "js/vendor/gsap.min.js", "js/vendor/ScrollTrigger.min.js", "js/vendor/SplitText.min.js", "fonts/cutie-patootie.woff2", "fonts/fraunces-400.woff2", "fonts/fraunces-600.woff2", "fonts/fraunces-italic-400.woff2", "fonts/nunito-300.woff2", "fonts/nunito-400.woff2", "fonts/nunito-500.woff2", "fonts/nunito-600.woff2", "fonts/nunito-700.woff2", "fonts/nunito-800.woff2", "fonts/nunito-italic-400.woff2", "fonts/dancing-script.woff2", "fonts/bagel-fat-one.woff2", "manifest.webmanifest"];
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", webmanifest: "application/manifest+json", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml", ico: "image/x-icon", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "video/mp4", webm: "video/webm", txt: "text/plain; charset=utf-8", glb: "model/gltf-binary", task: "application/octet-stream" };
 
 self.addEventListener("install", () => self.skipWaiting());
